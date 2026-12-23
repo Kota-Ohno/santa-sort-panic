@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>クセ強サンタの無理やりプレゼント仕分け｜12/23 納期ギリギリ工場</title>
+  <meta name="description" content="12月23日限定！ベルトコンベアで流れてくる変な荷物を、クセ強キッズたちに無理やり仕分ける60秒カオスアクション。住民税通知は燃やせ！" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- OGP / Twitter Card -->
+  <meta property="og:title" content="クセ強サンタの無理やりプレゼント仕分け" />
+  <meta property="og:description" content="12月23日、納期ギリギリの闇工場。変な荷物を3人のクセ強キッズに投げ込め！60秒カオス仕分けアクション。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kota-ohno.github.io/santa-sort-panic/" />
+  <meta property="og:image" content="https://kota-ohno.github.io/santa-sort-panic/ogp.png" />
+  <meta property="og:site_name" content="クセ強サンタの無理やりプレゼント仕分け" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="クセ強サンタの無理やりプレゼント仕分け" />
+  <meta name="twitter:description" content="12月23日限定！変な荷物を無理やり仕分ける60秒カオスアクション。" />
+  <meta name="twitter:image" content="https://kota-ohno.github.io/santa-sort-panic/ogp.png" />
+
+  <!-- Favicon (inline SVG) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle'%3E%F0%9F%8E%85%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="クセ強サンタの無理やりプレゼント仕分け ゲーム画面"></canvas>
+
+    <!-- Floating Mute Button (always accessible) -->
+    <button id="muteBtn" class="floating-mute" type="button" aria-label="音声の切り替え" aria-pressed="false" title="音声オン/オフ">
+      <span id="muteIcon">🔊</span>
+    </button>
+
+    <!-- Title Overlay -->
+    <div id="titleOverlay" class="overlay overlay-title" role="dialog" aria-label="タイトル画面">
+      <div class="title-card">
+        <div id="titleDateBadge" class="date-badge">🎄 12/23 限定・納期ギリギリ工場</div>
+        <h1 class="game-title">
+          <span class="title-top">クセ強サンタの</span>
+          <span class="title-main">無理やりプレゼント仕分け</span>
+        </h1>
+        <div id="titleBest" class="best-pill hidden">
+          <span>🏆 BEST</span>
+          <strong id="titleBestValue">0</strong>
+        </div>
+
+        <button id="startBtn" class="btn-primary btn-pulse" type="button">
+          <span class="btn-emoji">🎅</span>
+          <span>出勤する（スタート）</span>
+        </button>
+
+        <div class="quick-legend" aria-hidden="true">
+          <span class="chip chip-left">💎 実用品</span>
+          <span class="chip chip-center">🍖 デカアツ</span>
+          <span class="chip chip-right">🌀 ヤバ光る</span>
+          <span class="chip chip-bomb">🔥 燃やす</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div id="resultOverlay" class="overlay overlay-result hidden" role="dialog" aria-modal="true" aria-label="結果画面">
+      <div class="result-card">
+        <div class="result-header">
+          <span id="resultDate" class="result-date">⏰ 12/24 00:00 退勤！</span>
+          <span id="newRecordBadge" class="new-record hidden">NEW BEST!</span>
+        </div>
+
+        <div class="rank-row">
+          <div id="resultRank" class="rank-badge">A</div>
+          <div class="rank-meta">
+            <div id="resultTitle" class="result-title">そこそこ有能バイトサンタ</div>
+            <div class="score-line">
+              <strong id="resultScore">0</strong>
+              <span class="score-unit">pt</span>
+            </div>
+            <div id="nextRankHint" class="next-rank-hint">あと 500pt で S ランク</div>
+          </div>
+        </div>
+
+        <div id="resultBadges" class="badge-row"></div>
+
+        <div id="highlightBox" class="highlight-box">
+          <div class="highlight-label">🎁 今回のハイライト配送</div>
+          <div id="highlightText" class="highlight-text">「ドンキの聖剣」→ カオスキッズが大絶賛！</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-cell">
+            <span class="stat-label">仕分け成功</span>
+            <strong id="statCorrect">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">最大コンボ</span>
+            <strong id="statMaxCombo">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">爆弾焼却</span>
+            <strong id="statBombYeet">0</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">ミス/誤配</span>
+            <strong id="statMistakes">0</strong>
+          </div>
+        </div>
+
+        <button id="retryBtn" class="btn-primary btn-pulse" type="button">
+          <span class="btn-emoji">🎅</span>
+          <span>もう1回シフトに入る！</span>
+        </button>
+
+        <div class="share-row">
+          <a id="shareXBtn" class="btn-share btn-x" href="#" target="_blank" rel="noopener noreferrer">
+            <span>𝕏 結果をシェア</span>
+          </a>
+          <button id="saveCardBtn" class="btn-share btn-save" type="button">
+            <span>📸 画像でシェア/保存</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
