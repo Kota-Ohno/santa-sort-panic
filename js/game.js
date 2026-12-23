@@ -887,15 +887,30 @@ export class GameEngine {
     ctx.textAlign = "left";
     ctx.fillText(`${flavor.badge}｜クセ強サンタの無理やりプレゼント仕分け`, 86, 102);
 
-    // Rank badge (uses real rank color!)
-    ctx.fillStyle = summary.rank.color || "#f59e0b";
+    // Rank badge (uses real rank color or holographic gradient for SSS!)
+    if (summary.rank.grade === "SSS") {
+      const rg = ctx.createLinearGradient(86, 138, 276, 328);
+      rg.addColorStop(0, "#fef08a");
+      rg.addColorStop(0.5, "#f472b6");
+      rg.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = rg;
+    } else if (summary.rank.grade === "SS") {
+      const rg = ctx.createLinearGradient(86, 138, 276, 328);
+      rg.addColorStop(0, "#fef08a");
+      rg.addColorStop(0.5, "#f97316");
+      rg.addColorStop(1, "#dc2626");
+      ctx.fillStyle = rg;
+    } else {
+      ctx.fillStyle = summary.rank.color || "#f59e0b";
+    }
     roundRectPath(ctx, 86, 138, 190, 190, 32);
     ctx.fill();
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 6;
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "900 108px 'M PLUS Rounded 1c', sans-serif";
+    const gradeFont = summary.rank.grade.length >= 3 ? 72 : summary.rank.grade.length === 2 ? 90 : 108;
+    ctx.font = `900 ${gradeFont}px 'M PLUS Rounded 1c', sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(summary.rank.grade, 181, 236);
@@ -915,7 +930,7 @@ export class GameEngine {
     this.renderer._drawSanta(ctx, { x: 1030, y: 222, scale: 1.38 }, {
       mode: "playing",
       time: 0,
-      feverTimer: summary.rank.grade === "S+" || summary.rank.grade === "S" ? 1 : 0,
+      feverTimer: ["SSS", "SS", "S+", "S"].includes(summary.rank.grade) ? 1 : 0,
       santaThrowTimer: 0.1,
       santaThrowDir: "right",
       santaSpeech: "",

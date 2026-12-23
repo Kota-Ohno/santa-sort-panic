@@ -203,7 +203,9 @@ export class SoundEngine {
 
   playResult(grade = "B") {
     const chord =
-      grade === "S+" || grade === "S"
+      grade === "SSS" || grade === "SS"
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98]
+        : grade === "S+" || grade === "S"
         ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
         : grade === "A" || grade === "B"
         ? [523.25, 659.25, 783.99, 1046.5]
@@ -212,8 +214,8 @@ export class SoundEngine {
       this._tone({
         freq: f,
         type: "triangle",
-        start: i * 0.08,
-        duration: 0.35,
+        start: i * 0.075,
+        duration: 0.36,
         gain: 0.15,
       });
     });

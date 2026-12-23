@@ -507,11 +507,13 @@ export const FEVER_QUIPS = [
 ];
 
 export const RANKS = [
-  { min: 18500, grade: "S+", cls: "rank-splus", color: "#ec4899", title: "伝説のコンプラ違反サンタ" },
-  { min: 12500, grade: "S",  cls: "rank-s",     color: "#f59e0b", title: "闇工場の絶対エース" },
-  { min: 8000,  grade: "A",  cls: "rank-a",     color: "#0ea5e9", title: "ゴリ押し配送のプロ" },
-  { min: 4200,  grade: "B",  cls: "rank-b",     color: "#22c55e", title: "そこそこ有能バイトサンタ" },
-  { min: 0,     grade: "C",  cls: "rank-c",     color: "#64748b", title: "誤配しまくり見習いサンタ" },
+  { min: 65000, grade: "SSS", cls: "rank-sss",   color: "#facc15", title: "労基署も諦めた聖夜の特異点" },
+  { min: 45000, grade: "SS",  cls: "rank-ss",    color: "#ef4444", title: "ソリより速い超音速ブラックCEO" },
+  { min: 30000, grade: "S+",  cls: "rank-splus", color: "#ec4899", title: "伝説のコンプラ違反サンタ" },
+  { min: 18000, grade: "S",   cls: "rank-s",     color: "#f59e0b", title: "闇工場の絶対エース" },
+  { min: 11000, grade: "A",   cls: "rank-a",     color: "#0ea5e9", title: "ゴリ押し配送のプロ" },
+  { min: 5500,  grade: "B",   cls: "rank-b",     color: "#22c55e", title: "そこそこ有能バイトサンタ" },
+  { min: 0,     grade: "C",   cls: "rank-c",     color: "#64748b", title: "誤配しまくり見習いサンタ" },
 ];
 
 export function getRankInfo(score) {
@@ -525,11 +527,12 @@ export function getRankInfo(score) {
       };
     }
   }
-  return { ...RANKS[RANKS.length - 1], nextGrade: "B", pointsToNext: 4200 };
+  return { ...RANKS[RANKS.length - 1], nextGrade: "B", pointsToNext: 5500 };
 }
 
 export function getSpecialBadges(stats) {
   const badges = [];
+  if (stats.correct >= 100) badges.push("🚀 100件突破の鬼");
   if (stats.bombYeet >= 5) badges.push("🔥 隠蔽の達人");
   if (stats.bombHits >= 2) badges.push("💸 請求書配布犯");
   if (stats.mistakes === 0 && stats.correct >= 15) badges.push("✨ ノーミス聖人");

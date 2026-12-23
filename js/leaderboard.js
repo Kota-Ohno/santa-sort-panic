@@ -61,8 +61,8 @@ function erf(x) {
 }
 
 export function estimatePercentile(score) {
-  const mean = 10500;
-  const std = 4800;
+  const mean = 12500;
+  const std = 7500;
   const z = (score - mean) / std;
   const cdf = 0.5 * (1 + erf(z / Math.SQRT2));
   const topPct = Math.max(0.1, Math.min(99.9, (1 - cdf) * 100));

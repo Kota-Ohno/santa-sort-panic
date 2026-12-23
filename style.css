@@ -337,6 +337,24 @@ html, body {
   box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45);
 }
 
+.rank-badge.rank-sss {
+  font-size: clamp(24px, 6vw, 30px);
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #fef08a 0%, #f472b6 48%, #38bdf8 100%);
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.65), 0 8px 24px rgba(236, 72, 153, 0.55);
+}
+
+.rank-badge.rank-ss {
+  font-size: clamp(26px, 6.5vw, 34px);
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #fef08a 0%, #f97316 45%, #dc2626 100%);
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(127, 29, 29, 0.7);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.55);
+}
+
 .rank-badge.rank-splus {
   background: linear-gradient(135deg, #fef08a 0%, #f472b6 50%, #38bdf8 100%);
   color: #fff;
@@ -542,6 +560,14 @@ html, body {
     font-size: 30px;
   }
 
+  .rank-badge.rank-sss {
+    font-size: 22px;
+  }
+
+  .rank-badge.rank-ss {
+    font-size: 25px;
+  }
+
   .btn-primary {
     min-height: 56px;
     font-size: 19px;
@@ -578,6 +604,14 @@ html, body {
     flex: 0 0 54px;
     height: 54px;
     font-size: 26px;
+  }
+
+  .rank-badge.rank-sss {
+    font-size: 18px;
+  }
+
+  .rank-badge.rank-ss {
+    font-size: 21px;
   }
   .btn-primary {
     min-height: 48px;

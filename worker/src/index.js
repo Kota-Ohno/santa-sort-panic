@@ -2,9 +2,9 @@
 
 const CACHE_KEY_URL = "https://santa-sort-api.shakebenn.workers.dev/__cache/top20";
 const MAX_BODY_BYTES = 2048;
-const MAX_SCORE = 45000;
+const MAX_SCORE = 135000;
 const MIN_SCORE = 100;
-const MAX_CORRECT = 150;
+const MAX_CORRECT = 330;
 const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_MAX_POSTS = 5;
 const RATE_COOLDOWN_MS = 15 * 1000; // 15 seconds between posts
@@ -49,10 +49,12 @@ function jsonResponse(data, status, origin, extraHeaders = {}) {
 }
 
 function computeRank(score) {
-  if (score >= 18500) return "S+";
-  if (score >= 12500) return "S";
-  if (score >= 8000) return "A";
-  if (score >= 4200) return "B";
+  if (score >= 65000) return "SSS";
+  if (score >= 45000) return "SS";
+  if (score >= 30000) return "S+";
+  if (score >= 18000) return "S";
+  if (score >= 11000) return "A";
+  if (score >= 5500) return "B";
   return "C";
 }
 
