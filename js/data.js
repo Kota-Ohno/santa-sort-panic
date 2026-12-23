@@ -12,22 +12,29 @@ export function getShiftDateFlavor() {
   const d = now.getDate();
   if (m === 12 && d === 24) {
     return {
-      badge: "🎄 12/24 当日・遅刻ギリギリ工場",
-      resultDate: "⏰ 12/24 朝 なんとか配達完了！",
-      hudLabel: "12/24 〆切",
+      badge: "🎄 イブ本番・納期ギリギリ工場",
+      resultDate: "⏰ 12/25 00:00 メリークリスマス！",
+      hudLabel: "12/24 イブ",
     };
   }
-  if (m === 12 && d >= 25) {
+  if (m === 12 && d === 25) {
     return {
-      badge: "🎄 12/25 以降・もう手遅れ工場",
+      badge: "🎄 クリスマス当日・駆け込み最終便工場",
+      resultDate: "⏰ クリスマス最終便 配達完了！",
+      hudLabel: "12/25 当日",
+    };
+  }
+  if (m === 12 && d >= 26) {
+    return {
+      badge: "🎄 12/26以降・もう手遅れ工場",
       resultDate: "⏰ 遅刻確定！でも一応退勤",
       hudLabel: "納期超過",
     };
   }
   return {
-    badge: "🎄 12/23 限定・納期ギリギリ工場",
-    resultDate: "⏰ 12/24 00:00 退勤！",
-    hudLabel: "12/23 〆切",
+    badge: "🎄 12/24-25 クリスマス限定・先行稼働中",
+    resultDate: "⏰ 12/24 00:00 イブ突入！",
+    hudLabel: "12/24-25",
   };
 }
 
@@ -223,7 +230,7 @@ export const ITEMS = [
   {
     id: "rush_cake",
     category: "center",
-    name: "23日予約ケーキ",
+    name: "当日予約ケーキ",
     icon: "🎂",
     santaQuip: "ギリギリ確保!",
     kidGood: "糖質ウメェェ!",

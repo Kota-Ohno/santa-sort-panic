@@ -1341,14 +1341,14 @@ export class GameRenderer {
     ctx.fillStyle = "#dc2626";
     ctx.strokeStyle = "#fde047";
     ctx.lineWidth = 4;
-    roundRectPath(ctx, 56, 62, 464, 54, 999);
+    roundRectPath(ctx, 56, 62, 520, 54, 999);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "900 25px 'M PLUS Rounded 1c', sans-serif";
+    ctx.font = "900 24px 'M PLUS Rounded 1c', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("🎄 12/23 限定・60秒カオス仕分け", 288, 89);
+    ctx.fillText("🎄 12/24-25 クリスマス限定・60秒仕分け", 316, 89);
 
     // Giant Title
     ctx.textAlign = "left";
