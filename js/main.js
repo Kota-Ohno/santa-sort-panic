@@ -1,7 +1,15 @@
 import { SoundEngine } from "./audio.js";
 import { GameRenderer } from "./renderer.js";
 import { GameEngine } from "./game.js";
-import { getShiftDateFlavor, GAME_URL } from "./data.js";
+import { getShiftDateFlavor, GAME_URL, RANKS } from "./data.js";
+import {
+  fetchLeaderboard,
+  submitLeaderboardScore,
+  saveLocalRun,
+  getLocalHistory,
+  getSavedPlayerName,
+  estimatePercentile,
+} from "./leaderboard.js";
 
 const canvas = document.getElementById("gameCanvas");
 const muteBtn = document.getElementById("muteBtn");
@@ -30,6 +38,21 @@ const retryBtn = document.getElementById("retryBtn");
 const shareXBtn = document.getElementById("shareXBtn");
 const saveCardBtn = document.getElementById("saveCardBtn");
 
+const openRankingTitleBtn = document.getElementById("openRankingTitleBtn");
+const openRankingResultBtn = document.getElementById("openRankingResultBtn");
+const onlineRankStatus = document.getElementById("onlineRankStatus");
+const submitRow = document.getElementById("submitRow");
+const playerNameInput = document.getElementById("playerNameInput");
+const submitScoreBtn = document.getElementById("submitScoreBtn");
+const submitMessage = document.getElementById("submitMessage");
+
+const leaderboardOverlay = document.getElementById("leaderboardOverlay");
+const lbTitle = document.getElementById("lbTitle");
+const lbSubtitle = document.getElementById("lbSubtitle");
+const lbList = document.getElementById("lbList");
+const lbFooterNote = document.getElementById("lbFooterNote");
+const closeRankingBtn = document.getElementById("closeRankingBtn");
+
 // Dynamic Dec 23 / 24 / 25+ date flavor!
 const flavor = getShiftDateFlavor();
 titleDateBadge.textContent = flavor.badge;
@@ -39,6 +62,121 @@ const audio = new SoundEngine();
 const renderer = new GameRenderer(canvas);
 let lastSummary = null;
 let resultLockUntil = 0;
+let submittedThisRun = false;
+let currentRankShareLabel = "";
+
+playerNameInput.value = getSavedPlayerName();
+
+function renderLeaderboardModal(data, highlightScore = null) {
+  lbList.innerHTML = "";
+  const medals = ["🥇", "🥈", "🥉"];
+
+  if (data.mode === "online") {
+    lbTitle.textContent = "🏆 全国サンタランキング TOP 10";
+    lbSubtitle.textContent =
+      data.totalPlayers > 0
+        ? `🌐 オンライン集計中・登録 ${data.totalPlayers.toLocaleString()}件`
+        : "🌐 まだ記録がありません。あなたが初代1位！";
+    lbFooterNote.textContent = "※ 課金爆発ゼロのCloudflare Free枠・15秒キャッシュ・整合性チェック付き";
+
+    if (data.entries.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "lb-empty";
+      empty.textContent = "まだスコアが登録されていません。\n1回シフトをこなして初代1位を取ろう！";
+      lbList.appendChild(empty);
+      return;
+    }
+
+    data.entries.forEach((entry, i) => {
+      const row = document.createElement("div");
+      row.className = "lb-row";
+      if (i === 0) row.classList.add("is-top1");
+      if (highlightScore !== null && entry.score === highlightScore) row.classList.add("is-me");
+
+      const pos = document.createElement("div");
+      pos.className = "lb-pos";
+      pos.textContent = medals[i] || String(i + 1);
+
+      const nameWrap = document.createElement("div");
+      nameWrap.className = "lb-name";
+      nameWrap.textContent = entry.name;
+      const meta = document.createElement("span");
+      meta.className = "lb-meta";
+      meta.textContent = `最大${entry.maxCombo}コンボ / 焼却${entry.bombYeet}`;
+      nameWrap.appendChild(meta);
+
+      const grade = document.createElement("span");
+      grade.className = "lb-grade";
+      grade.textContent = entry.rank;
+
+      const scoreEl = document.createElement("strong");
+      scoreEl.className = "lb-score";
+      scoreEl.textContent = `${Number(entry.score).toLocaleString()}pt`;
+
+      row.append(pos, nameWrap, grade, scoreEl);
+      lbList.appendChild(row);
+    });
+    return;
+  }
+
+  // Fallback mode: Local Top 5 + calibrated rank borders
+  lbTitle.textContent = "📡 自己ベスト TOP 5（オフライン表示）";
+  lbSubtitle.textContent = "集計混雑中またはオフラインのため端末内の記録を表示中";
+  lbFooterNote.textContent =
+    "ランク目安: " + RANKS.filter((r) => r.min > 0).map((r) => `${r.grade} ${r.min.toLocaleString()}+`).join(" / ");
+
+  const localList = data.localHistory || getLocalHistory();
+  if (localList.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "lb-empty";
+    empty.textContent = "まだ端末内の記録がありません。\nプレイするとベスト5が自動保存されます。";
+    lbList.appendChild(empty);
+    return;
+  }
+
+  localList.forEach((entry, i) => {
+    const row = document.createElement("div");
+    row.className = "lb-row";
+    if (i === 0) row.classList.add("is-top1");
+
+    const pos = document.createElement("div");
+    pos.className = "lb-pos";
+    pos.textContent = medals[i] || String(i + 1);
+
+    const nameWrap = document.createElement("div");
+    nameWrap.className = "lb-name";
+    nameWrap.textContent = `自己記録 #${i + 1}`;
+    const meta = document.createElement("span");
+    meta.className = "lb-meta";
+    meta.textContent = `最大${entry.maxCombo}コンボ / 推定上位 ${estimatePercentile(entry.score)}%`;
+    nameWrap.appendChild(meta);
+
+    const grade = document.createElement("span");
+    grade.className = "lb-grade";
+    grade.textContent = entry.rank;
+
+    const scoreEl = document.createElement("strong");
+    scoreEl.className = "lb-score";
+    scoreEl.textContent = `${Number(entry.score).toLocaleString()}pt`;
+
+    row.append(pos, nameWrap, grade, scoreEl);
+    lbList.appendChild(row);
+  });
+}
+
+async function openLeaderboard(score = null) {
+  audio.playButton();
+  leaderboardOverlay.classList.remove("hidden");
+  lbTitle.textContent = "🏆 全国サンタランキング";
+  lbSubtitle.textContent = "読み込み中…";
+  lbList.innerHTML = "";
+  const data = await fetchLeaderboard(score, 10);
+  renderLeaderboardModal(data, score);
+}
+
+function closeLeaderboard() {
+  leaderboardOverlay.classList.add("hidden");
+}
 
 function syncMuteUI() {
   muteIcon.textContent = audio.muted ? "🔇" : "🔊";
@@ -94,13 +232,51 @@ function showResult(summary, skipLock = false) {
   shareXBtn.href = engine.buildShareURL(summary);
   updateTitleBest(summary.bestScore);
 
+  // Reset ranking strip state & record local history (skip local save on ?shot=result preview)
+  submittedThisRun = false;
+  currentRankShareLabel = "";
+  submitMessage.classList.add("hidden");
+  submitMessage.classList.remove("error");
+  submitMessage.textContent = "";
+  submitRow.classList.remove("hidden");
+  submitScoreBtn.disabled = summary.score < 100;
+  submitScoreBtn.textContent = "🏆 登録";
+  playerNameInput.value = getSavedPlayerName();
+
+  if (!skipLock && summary.score > 0) {
+    saveLocalRun(summary);
+  }
+
+  const pct = estimatePercentile(summary.score);
+  onlineRankStatus.textContent = `📡 推定 全国上位 ${pct}%（集計中…）`;
+  fetchLeaderboard(summary.score, 10).then((data) => {
+    if (lastSummary !== summary) return;
+    if (data.mode === "online" && data.yourRank != null) {
+      if (data.totalPlayers > 0) {
+        onlineRankStatus.textContent = `🌐 現在 全国 ${data.yourRank}位 相当（登録 ${data.totalPlayers}件）`;
+        currentRankShareLabel = `全国${data.yourRank}位相当`;
+      } else {
+        onlineRankStatus.textContent = "🌐 初代1位のチャンス！（登録 0件）";
+      }
+      shareXBtn.href = engine.buildShareURL(summary, currentRankShareLabel);
+    } else {
+      onlineRankStatus.textContent = `📡 推定 全国上位 ${pct}%（オフライン保存済み）`;
+      currentRankShareLabel = `推定上位${pct}%`;
+      shareXBtn.href = engine.buildShareURL(summary, currentRankShareLabel);
+    }
+  });
+
   // Brief 0.85s accidental-skip guard so Space-mashing doesn't dismiss result!
   if (!skipLock) {
     resultLockUntil = performance.now() + 850;
     retryBtn.disabled = true;
     setTimeout(() => {
       retryBtn.disabled = false;
-      if (engine.state.mode === "result") {
+      if (
+        engine.state.mode === "result" &&
+        document.activeElement !== playerNameInput &&
+        leaderboardOverlay.classList.contains("hidden")
+      ) {
         retryBtn.focus({ preventScroll: true });
       }
     }, 850);
@@ -194,6 +370,62 @@ saveCardBtn.addEventListener("click", async () => {
   document.body.appendChild(a);
   a.click();
   a.remove();
+});
+
+openRankingTitleBtn.addEventListener("click", () => {
+  openLeaderboard(null);
+});
+
+openRankingResultBtn.addEventListener("click", () => {
+  openLeaderboard(lastSummary ? lastSummary.score : null);
+});
+
+closeRankingBtn.addEventListener("click", closeLeaderboard);
+leaderboardOverlay.addEventListener("click", (e) => {
+  if (e.target === leaderboardOverlay) closeLeaderboard();
+});
+
+async function handleSubmitScore() {
+  if (!lastSummary || submittedThisRun || lastSummary.score < 100) return;
+  audio.playButton();
+  submitScoreBtn.disabled = true;
+  submitScoreBtn.textContent = "送信中…";
+  submitMessage.classList.add("hidden");
+  submitMessage.classList.remove("error");
+
+  const res = await submitLeaderboardScore({
+    name: playerNameInput.value,
+    score: lastSummary.score,
+    correct: lastSummary.stats.correct,
+    maxCombo: lastSummary.stats.maxCombo,
+    bombYeet: lastSummary.stats.bombYeet,
+  });
+
+  if (res.ok) {
+    submittedThisRun = true;
+    submitRow.classList.add("hidden");
+    onlineRankStatus.textContent = `🌐 全国 ${res.yourRank}位 / ${res.totalPlayers}件`;
+    currentRankShareLabel = `全国${res.yourRank}位`;
+    shareXBtn.href = engine.buildShareURL(lastSummary, currentRankShareLabel);
+    submitMessage.textContent = `✅ 「${res.name}」で全国 ${res.yourRank}位に刻んだ！`;
+    submitMessage.classList.remove("hidden");
+    return;
+  }
+
+  submitScoreBtn.disabled = false;
+  submitScoreBtn.textContent = "🏆 登録";
+  submitMessage.textContent = res.error || "登録できませんでした";
+  submitMessage.classList.add("error");
+  submitMessage.classList.remove("hidden");
+}
+
+submitScoreBtn.addEventListener("click", handleSubmitScore);
+playerNameInput.addEventListener("keydown", (e) => {
+  e.stopPropagation();
+  if (e.key === "Enter") {
+    e.preventDefault();
+    handleSubmitScore();
+  }
 });
 
 // Pointer Events ONLY (prevents touch+mouse double firing on mobile)
@@ -337,6 +569,20 @@ canvas.addEventListener("pointercancel", (e) => {
 // Keyboard controls
 window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
+
+  // Close leaderboard modal with Escape
+  if (!leaderboardOverlay.classList.contains("hidden")) {
+    if (key === "escape") {
+      e.preventDefault();
+      closeLeaderboard();
+    }
+    return;
+  }
+
+  // Never hijack typing in inputs!
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+
   if (e.repeat) return;
 
   if (engine.state.mode === "title" || engine.state.mode === "result") {
@@ -345,8 +591,7 @@ window.addEventListener("keydown", (e) => {
       e.preventDefault();
       return;
     }
-    // Don't hijack Enter/Space when focused on interactive share/save/mute controls
-    const tag = document.activeElement && document.activeElement.tagName;
+    // Don't hijack Enter/Space when focused on interactive share/save/mute/ranking controls
     if (tag === "A" || (tag === "BUTTON" && document.activeElement !== startBtn && document.activeElement !== retryBtn)) {
       return;
     }

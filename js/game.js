@@ -970,9 +970,10 @@ export class GameEngine {
     return c.toDataURL("image/png");
   }
 
-  buildShareURL(summary) {
+  buildShareURL(summary, extraRankLine = "") {
+    const rankSuffix = extraRankLine ? `（${extraRankLine}）` : "";
     const text = [
-      `【${summary.rank.grade}】${summary.rank.title}`,
+      `【${summary.rank.grade}】${summary.rank.title}${rankSuffix}`,
       `スコア: ${summary.score.toLocaleString()}pt（最大${summary.stats.maxCombo}コンボ / 爆弾焼却${summary.stats.bombYeet}個）`,
       `ハイライト: ${summary.highlight}`,
       `#クセ強サンタ仕分け`,

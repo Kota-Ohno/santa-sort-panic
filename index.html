@@ -62,6 +62,10 @@
           <span class="chip chip-right">🌀 ヤバ光る</span>
           <span class="chip chip-bomb">🔥 燃やす</span>
         </div>
+
+        <button id="openRankingTitleBtn" class="btn-ranking-link" type="button">
+          <span>🏆 全国ランキング</span>
+        </button>
       </div>
     </div>
 
@@ -111,6 +115,18 @@
           </div>
         </div>
 
+        <div class="rank-board-strip">
+          <div class="rank-board-head">
+            <span id="onlineRankStatus" class="online-rank-status">🌐 全国順位を確認中…</span>
+            <button id="openRankingResultBtn" class="btn-top10" type="button">📋 TOP10</button>
+          </div>
+          <div id="submitRow" class="submit-row">
+            <input id="playerNameInput" class="name-input" type="text" maxlength="8" placeholder="名前(8文字まで)" autocomplete="nickname" aria-label="ランキング登録名" />
+            <button id="submitScoreBtn" class="btn-submit-score" type="button">🏆 登録</button>
+          </div>
+          <div id="submitMessage" class="submit-message hidden"></div>
+        </div>
+
         <button id="retryBtn" class="btn-primary btn-pulse" type="button">
           <span class="btn-emoji">🎅</span>
           <span>もう1回シフトに入る！</span>
@@ -123,6 +139,25 @@
           <button id="saveCardBtn" class="btn-share btn-save" type="button">
             <span>📸 画像でシェア/保存</span>
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboardOverlay" class="overlay overlay-leaderboard hidden" role="dialog" aria-modal="true" aria-label="ランキング">
+      <div class="leaderboard-card">
+        <div class="lb-header">
+          <div>
+            <h2 id="lbTitle" class="lb-title">🏆 全国サンタランキング</h2>
+            <div id="lbSubtitle" class="lb-subtitle">読み込み中…</div>
+          </div>
+          <button id="closeRankingBtn" class="btn-close-lb" type="button" aria-label="閉じる">✕</button>
+        </div>
+
+        <div id="lbList" class="lb-list"></div>
+
+        <div id="lbFooterNote" class="lb-footer-note">
+          ※ 無料枠保護のため15秒キャッシュ・スコア整合性チェック付き
         </div>
       </div>
     </div>
